@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tiket Gangguan Daerah</title>
+    <style>
+         :root {
+            --dark-bg: #222d32;
+            --dark-hover: #1a2226;
+            --primary: #007bff;
+            --success: #28a745;
+            --warning: #f39c12;
+            --danger: #dc3545;
+            --light-bg: #f4f6f9;
+            --text-muted: #b8c7ce;
+        }
+        * { box-sizing: border-box; }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 0; display: flex; min-height: 100vh; min-width: 100vh;}
+
+        .sidebar {
+            width: 260px;
+            background-color: var(--dark-bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-brand {
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            background-color: var(--dark-hover);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            padding: 15px 0;
+            gap: 5px;
+        }
+
+        .nav-link {
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: rgba(255,255,255,0.05);
+            border-left: 4px solid var(--primary);
+        }
+        /* Main Content */
+        .main-content { flex: 1; padding: 20px; overflow-y: auto; }
+        .card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 600px; margin: auto; }
+        
+        h2 { margin-top: 0; color: #222d32; border-bottom: 2px solid var(--primary); padding-bottom: 10px; }
+        .group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+        input[type="text"], input[type="datetime-local"], select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        input[readonly] { background-color: #e9ecef; color: #495057; cursor: not-allowed; }
+        
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+        button { flex: 1; padding: 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; min-width: 100px; }
+        
+        button[onclick="generate()"] { background: var(--primary); }
+        #copyBtn { background: var(--success); display: none; }
+        #clearBtn { background: var(--danger); }
+
+        #hasil { margin-top: 20px; padding: 15px; background: #e9ecef; border-left: 5px solid var(--primary); white-space: pre-line; display: none; }
+
+        @media (max-width: 768px) { body { flex-direction: column; } .sidebar { width: 100%; } }
+
+         .link-to {
+            color: white;
+            text-decoration: none;
+        }
+
+        .link-to {
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .link-to:hover {
+            color: red;
+            animation: spin 1s linear infinite;
+            transform: translate(10px, 10px);
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand">📊 KAI NOC Control Center</div>
+    <div class="sidebar-menu">
+        <div class="nav-link"><a href="file:///D:/Nauval/NOCMission.html" class="link-to">📝 Generator Laporan</a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/test.html" class="link-to">📝 Data Extractor Excel </a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/RFO.html" class="link-to">📝 Template RFO </a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/GangguanJaringan.html" class="link-to">📝 Generator Tiket Daerah</a></div>
+        <div class="nav-link"><a href="file:///D:/Nauval/LaporanDinasan.html" class="link-to">📝 Laporan Dinasan</a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/AkhirDinasan.html" class="link-to">📝 Laporan Akhir Dinasan EXCEL</a></div>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="card">
+        <h2>Form Template Gangguan Jaringan</h2>
+        <form id="laporanForm">
+            <div class="group">
+                <label>Pilih DAOP / Wilayah:</label>
+                <select id="daop" onchange="updatePIC()">
+                    <option value="" disabled selected>-- Pilih Wilayah --</option>
+                    <option value="DAOP 1">DAOP 1</option>
+                    <option value="DAOP 2">DAOP 2</option>
+                    <option value="DAOP 3">DAOP 3</option>
+                    <option value="DAOP 4">DAOP 4</option>
+                    <option value="DAOP 5">DAOP 5</option>
+                    <option value="DAOP 6">DAOP 6</option>
+                    <option value="DAOP 7">DAOP 7</option>
+                    <option value="DAOP 8">DAOP 8</option>
+                    <option value="DAOP 9">DAOP 9</option>
+                    <option value="DIVRE 1">DIVRE 1</option>
+                    <option value="SUB DIVRE 1.1">SUB DIVRE 1.1</option>
+                    <option value="DIVRE 2">DIVRE 2</option>
+                    <option value="DIVRE 3">DIVRE 3</option>
+                    <option value="DIVRE 4">DIVRE 4</option>
+                    <option value="BY MRI">BY MRI</option>
+                    <option value="BY LAHAT & REJOSARI">BY LAHAT & REJOSARI</option>
+                    <option value="BY TEGAL">BY TEGAL</option>
+                    <option value="BY PULUBRAYAN">BY PULUBRAYAN</option>
+                    <option value="BY SBY GUBENG">BY SBY GUBENG</option>
+                    <option value="BY YK">BY YK</option>
+                </select>
+            </div>
+
+            <div class="group">
+                <label>Pilih Vendor:</label>
+                <select id="vendor">
+                    <option value="INDIBIZ">INDIBIZ</option>
+                    <option value="ICON">ICON</option>
+                    <option value="IT Daerah">IT Daerah</option>
+                </select>
+            </div>
+
+            <div class="group">
+                <label>Tipe Layanan:</label>
+                <select id="tipe">
+                    <option value="BROADBAND">BROADBAND</option>
+                    <option value="DEDICATED">DEDICATED</option>
+                    <option value="BROADBAND & DEDICATED">DEDICATED & BROADBAND</option>
+                     <option value="None">None</option>
+                </select>
+            </div>
+
+            <div class="group">
+                <label>Lokasi Gangguan:</label>
+                <input type="text" id="lokasi" placeholder="Contoh: ST DEPOK" required>
+            </div>
+
+            <div class="group">
+                <label>Waktu Gangguan:</label>
+                <input type="datetime-local" id="waktu_gangguan" required>
+            </div>
+
+            <div class="group">
+                <label>Waktu Laporan:</label>
+                <input type="datetime-local" id="waktu_laporan" required>
+            </div>
+
+            <div class="group">
+                <label>Tiket Vendor:</label>
+                <input type="text" id="tiket_vendor" placeholder="Contoh: IM123456 / TKT-7890" required>
+            </div>
+            <div class="group">
+                <label>Note Tambahan (Kondisi Jaringan):</label>
+                <select id="note_tambahan">
+                    <option value="Jaringan dilokasi terkendala">Jaringan dilokasi terkendala</option>
+                    <option value="Jaringan dilokasi terbackup BROADBAND INDIBIZ"> Jaringan dilokasi terbackup BROADBAND INDIBIZ</option>
+                    <option value="Jaringan dilokasi terbackup BROADBAND ICON & DEDICATED ICON">Jaringan dilokasi terbackup BROADBAND ICON & DEDICATED ICON</option>
+                    <option value="Jaringan dilokasi terbackup BROADBAND INDIBIZ & BROADBAND ICON">Jaringan dilokasi terbackup BROADBAND INDIBIZ & BROADBAND ICON</option>
+                </select>
+            </div>
+
+            <hr>
+
+            <div class="group">
+                <label>Nama PIC:</label>
+                <input type="text" id="pic" placeholder="Otomatis terisi" readonly required>
+            </div>
+            <div class="group">
+                <label>Nomor HP:</label>
+                <input type="text" id="no_hp" placeholder="Otomatis terisi" readonly required>
+            </div>
+            <div class="group">
+                <label>NIPP:</label>
+                <input type="text" id="nipp" placeholder="Otomatis terisi" readonly required>
+            </div>
+            
+
+            <div class="btn-group">
+                <button type="button" onclick="generate()">Generate Report</button>
+                <button type="button" id="copyBtn" onclick="copyText()">Copy Teks</button>
+                <button type="button" id="clearBtn" onclick="clearForm()">Clear</button>
+            </div>
+        </form>
+
+        <div id="hasil"></div>
+    </div>
+</div>
+
+<script>
+    // Database data PIC berdasarkan wilayah
+    const dataPIC = {
+        "DAOP 1": { nama: "Fikri Bhanu", hp: "087888464728", nipp: "77704" },
+        "DAOP 2": { nama: "Asep Saprudin", hp: "082116477636", nipp: "50892" },
+        "DAOP 3": { nama: "Rizal", hp: "082217324824", nipp: "73125" },
+        "DAOP 4": { nama: "Ahmad Mujtahid", hp: "085232628543", nipp: "62028" },
+        "DAOP 5": { nama: "Yudha Kevin Melandy", hp: "085945536562", nipp: "71921" },
+        "DAOP 6": { nama: "Aufa", hp: "081511271434", nipp: "73116" },
+        "DAOP 7": { nama: "Irvan", hp: "089650429762", nipp: "73120" },
+        "DAOP 8": { nama: "Buchrody Dimas Ghiyang", hp: "085730635410", nipp: "73729" },
+        "DAOP 9": { nama: "Arif Arianto", hp: "081330160653", nipp: "45353" },
+        "DIVRE 1": { nama: "Didy Kurniawan", hp: "082274531114", nipp: "73320" },
+        "SUB DIVRE 1.1": { nama: "Danny", hp: "085370000093", nipp: "61527" },
+        "DIVRE 2": { nama: "Andhika", hp: "085331207686", nipp: "73114" },
+        "DIVRE 3": { nama: "Decky Ajiarman", hp: "081271005455", nipp: "62176" },
+        "DIVRE 4": { nama: "Syahril", hp: "085384603340", nipp: "57534" },
+        "BY MRI": { nama: "Ramadoni Saputra", hp: "085640267342", nipp: "59102" },
+        "BY LAHAT & REJOSARI": { nama: "Imam", hp: "0811726160", nipp: "57599" },
+        "BY TEGAL": { nama: "Ibnu", hp: "087839253899", nipp: "71112" },
+        "BY PULUBRAYAN": { nama: "Dio", hp: "085195001801", nipp: "73328" },
+        "BY SBY GUBENG": { nama: "Dwi Hartono", hp: "089633518427", nipp: "41376" },
+        "BY YK": { nama: "Fahmi", hp: "082134687890", nipp: "62525" }
+    };
+
+    // Fungsi untuk mengubah isi input PIC secara otomatis saat wilayah dipilih
+    function updatePIC() {
+        const wilayahDipilih = document.getElementById('daop').value;
+        const picInfo = dataPIC[wilayahDipilih];
+
+        if (picInfo) {
+            document.getElementById('pic').value = picInfo.nama;
+            document.getElementById('no_hp').value = picInfo.hp;
+            document.getElementById('nipp').value = picInfo.nipp;
+        }
+    }
+
+    function generate() {
+        const daop = document.getElementById('daop').value;
+        if (!daop) {
+            alert("Silakan pilih DAOP / Wilayah terlebih dahulu!");
+            return;
+        }
+
+        const pic = document.getElementById('pic').value;
+        const no = document.getElementById('no_hp').value;
+        const nipp = document.getElementById('nipp').value;
+        const noteTambahan = document.getElementById('note_tambahan').value;
+        const vendor = document.getElementById('vendor').value;
+        const tipe = document.getElementById('tipe').value;
+        const lokasi = document.getElementById('lokasi').value;
+        const tiketVendor = document.getElementById('tiket_vendor').value;
+        
+        let namaTimEskalasi = vendor;
+        if (vendor === 'INDIBIZ') {
+            namaTimEskalasi = 'TELKOM';
+        } 
+
+        let tipeLayanan = tipe
+        if (tipe === 'None') {
+            tipeLayanan = ''
+        } else {
+            tipeLayanan = '(' + tipe
+        }
+
+        let VendorLayanan = vendor
+        if (vendor === 'IT Daerah') {
+            VendorLayanan = ''
+        } else {
+            VendorLayanan = vendor + ')'
+        }
+
+
+
+
+        const formatIndo = (datetimeStr) => {
+            if (!datetimeStr) return "";
+            const dt = new Date(datetimeStr);
+            const tgl = String(dt.getDate()).padStart(2, '0');
+            const bln = String(dt.getMonth() + 1).padStart(2, '0');
+            const thn = dt.getFullYear();
+            const jam = String(dt.getHours()).padStart(2, '0');
+            const mnt = String(dt.getMinutes()).padStart(2, '0');
+            return `${tgl}-${bln}-${thn} ${jam}:${mnt}`;
+        };
+
+        const wg = formatIndo(document.getElementById('waktu_gangguan').value) + ' WIB';
+        const wl = formatIndo(document.getElementById('waktu_laporan').value) + ' WIB';
+        
+        // Output diawali langsung dengan 'menginformasikan' sesuai kebutuhan format laporan kamu
+        const output = `Gangguan Jaringan ${tipeLayanan === '' ? '' : 'SDWAN'} ${daop} ${lokasi} ${tipeLayanan} ${VendorLayanan}
+Waktu Gangguan : ${wg}
+Waktu Laporan  : ${wl}
+Waktu Normal   : Dalam eskalasi tim ${namaTimEskalasi}
+Penyebab       : Dalam eskalasi tim ${namaTimEskalasi}
+Perbaikan      : Dalam eskalasi tim ${namaTimEskalasi}
+Nomor Tiket Vendor : ${tiketVendor}
+Nomor Tiket Railsis : On Progress
+Status : Open
+Note : ${noteTambahan}
+
+PIC : ${pic}
+No  : ${no}
+NIPP: ${nipp}`;
+
+        const divHasil = document.getElementById('hasil');
+        divHasil.innerText = output;
+        divHasil.style.display = 'block';
+        document.getElementById('copyBtn').style.display = 'block';
+    }
+
+    function copyText() {
+        navigator.clipboard.writeText(document.getElementById('hasil').innerText)
+            .then(() => alert('Laporan berhasil disalin!'));
+    }
+
+    function clearForm() {
+        document.getElementById('laporanForm').reset();
+        document.getElementById('hasil').style.display = 'none';
+        document.getElementById('copyBtn').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>

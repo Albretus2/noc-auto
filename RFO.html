@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form-RFO</title>
+    <style>
+         :root {
+            --dark-bg: #222d32;
+            --dark-hover: #1a2226;
+            --primary: #007bff;
+            --success: #28a745;
+            --warning: #f39c12;
+            --danger: #dc3545;
+            --light-bg: #f4f6f9;
+            --text-muted: #b8c7ce;
+        }
+        * { box-sizing: border-box; }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 0; display: flex; min-height: 100vh; min-width: 100vh;}
+
+      .sidebar {
+            width: 260px;
+            background-color: var(--dark-bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-brand {
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            background-color: var(--dark-hover);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            padding: 15px 0;
+            gap: 5px;
+        }
+
+        .nav-link {
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: rgba(255,255,255,0.05);
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Main Content */
+        .main-content { flex: 1; padding: 20px; overflow-y: auto; }
+        .card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 600px; margin: auto; }
+        
+        h2 { margin-top: 0; color: #222d32; border-bottom: 2px solid var(--primary); padding-bottom: 10px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+        input, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        button { flex: 1; padding: 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; min-width: 100px; }
+        
+        button[onclick="generateDeskripsi()"] { background: var(--primary); }
+        #copyBtn { background: var(--success); display: none; }
+        #clearBtn { background: var(--danger); }
+
+        #hasil { margin-top: 20px; padding: 15px; background: #e9ecef; border-left: 5px solid var(--primary); white-space: pre-line; display: none; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; }
+        }
+         .link-to {
+            color: white;
+            text-decoration: none;
+        }
+
+/* Terapkan pada class yang dituju */
+.link-to {
+    display: inline-block; /* Wajib agar bisa berputar */
+    transition: all 0.3s ease;
+}
+
+.link-to:hover {
+    color: red;
+    /* Menjalankan animasi 'spin' selama 1 detik, linear, dan diulang terus (infinite) */
+    animation: spin 1s linear infinite;
+    /* Tambahan efek pergeseran */
+    transform: translate(10px, 10px);
+}
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand">📊 KAI NOC Control Center</div>
+    <div class="sidebar-menu">
+        <div class="nav-link"><a href="file:///D:/Nauval/NOCMission.html" class="link-to">📝 Generator Laporan</a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/test.html" class="link-to">📝 Data Extractor Excel </a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/RFO.html" class="link-to">📝 Template RFO </a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/GangguanJaringan.html" class="link-to">📝 Generator Tiket Daerah</a></div>
+        <div class="nav-link"><a href="file:///D:/Nauval/LaporanDinasan.html" class="link-to">📝 Laporan Dinasan</a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/AkhirDinasan.html" class="link-to">📝 Laporan Akhir Dinasan EXCEL</a></div>
+    </div>
+</div>
+
+
+
+<div class="main-content">
+    <div class="card">
+        <h2>Form RFO</h2>
+        <form id="laporanForm">
+            <div class="form-group">
+                <label>Judul</label>
+                <input type="text" id="gangguan" required>
+            </div>
+            <div class="form-group">
+                <label>Nomor Tiket Railsis</label>
+                <input type="text" id="tiket_railsis" required>
+            </div>
+            <div class="form-group">
+                <label>Nomor Tiket Vendor</label>
+                <input type="text" id="tiket_vendor" required>
+            </div>
+            <div class="form-group">
+                <label>Waktu Normal</label>
+                <input type="text" id="waktu_normal" required>
+            </div>
+            <div class="form-group">
+                <label>Penyebab</label>
+                <textarea id="penyebab" rows="2" required></textarea>
+            </div>
+             <div class="form-group">
+                <label>Perbaikan</label>
+                <textarea id="perbaikan" rows="2" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Pencegahan</label>
+                <textarea  readonly id="pencegahan" rows="2" >Monitoring </textarea >
+            </div>
+
+
+            
+            <div class="btn-group">
+                <button type="button" onclick="generateDeskripsi()">Submit</button>
+                <button type="button" id="copyBtn" onclick="copyToClipboard()">Copy</button>
+                <button type="button" id="clearBtn" onclick="clearForm()">Clear</button>
+            </div>
+        </form>
+        <div id="hasil"></div>
+    </div>
+</div>
+
+<script>
+function generateDeskripsi() {
+    const inputWaktu = document.getElementById('waktu_normal').value;
+    let waktuFinal = inputWaktu;
+
+    // Memecah input yyyy-mm-dd hh:mm menjadi bagian-bagian
+    const match = inputWaktu.match(/^(\d{4})-(\d{2})-(\d{2})\s(\d{2}:\d{2})$/);
+    
+    if (match) {
+        // match[1]=yyyy, match[2]=mm, match[3]=dd, match[4]=hh:mm
+        waktuFinal = `${match[3]}-${match[2]}-${match[1]} ${match[4]}`;
+    }
+
+    const teks = `${document.getElementById('gangguan').value}
+Nomor Tiket Railsis: ${document.getElementById('tiket_railsis').value}
+Nomor Tiket Vendor : ${document.getElementById('tiket_vendor').value}
+Waktu Normal : ${waktuFinal} WIB
+Perbaikan : ${document.getElementById('perbaikan').value}
+Penyebab : ${document.getElementById('penyebab').value}
+Pencegahan : ${document.getElementById('pencegahan').value}`;
+
+
+    const divHasil = document.getElementById('hasil');
+    divHasil.innerText = teks;
+    divHasil.style.display = 'block';
+    document.getElementById('copyBtn').style.display = 'inline-block';
+}
+
+    function copyToClipboard() {
+        navigator.clipboard.writeText(document.getElementById('hasil').innerText).then(() => alert('Teks berhasil disalin!'));
+    }
+
+    function clearForm() {
+        document.getElementById('laporanForm').reset();
+        document.getElementById('hasil').style.display = 'none';
+        document.getElementById('copyBtn').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>NOC Data Extractor</title>
+    <style>
+        :root {
+            --dark-bg: #222d32;
+            --dark-hover: #1a2226;
+            --primary: #007bff;
+            --success: #28a745;
+            --warning: #f39c12;
+            --danger: #dc3545;
+            --light-bg: #f4f6f9;
+            --text-muted: #b8c7ce;
+        }
+        * { box-sizing: border-box; }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: var(--light-bg); 
+            margin: 0; 
+            padding: 0; 
+            display: flex; 
+            height: 100vh; 
+            overflow: hidden; 
+        }
+
+        /* ================= SIDEBAR LAYOUT ================= */
+        .sidebar {
+            width: 260px;
+            background-color: var(--dark-bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            height: 100vh;
+        }
+        .sidebar-brand {
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            background-color: var(--dark-hover);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            letter-spacing: 0.5px;
+        }
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            padding: 15px 0;
+            gap: 5px;
+        }
+        .nav-link {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            background-color: rgba(255,255,255,0.05);
+            border-left: 4px solid var(--primary);
+            transition: background 0.2s ease;
+        }
+        .nav-link:hover {
+            background-color: var(--dark-hover);
+        }
+        .link-to {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            width: 100%;
+            display: block;
+        }
+
+        /* ================= MAIN CONTENT AREA ================= */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: var(--light-bg);
+        }
+
+        /* ================= KONTEN PARSER NOC ================= */
+        .container {
+            background-color: #ffffff;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            padding: 20px;
+            width: 100%;
+            overflow-x: auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .table-header-inline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #34495e;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+        h3 { margin: 0; color: #2c3e50; }
+        textarea {
+            width: 100%; height: 120px; padding: 10px; border: 1px solid #ccc;
+            border-radius: 4px; font-family: monospace; font-size: 12px;
+            box-sizing: border-box; resize: vertical;
+        }
+        .btn-group { margin: 15px 0; display: flex; gap: 10px; align-items: center; }
+        button {
+            border: none; padding: 10px 20px; font-size: 14px; font-weight: bold;
+            border-radius: 4px; cursor: pointer; transition: background 0.2s ease;
+        }
+        .btn-process { background-color: #3498db; color: white; }
+        .btn-process:hover { background-color: #2980b9; }
+        .btn-copy { background-color: #2ecc71; color: white; }
+        .btn-copy:hover { background-color: #27ae60; }
+        .btn-copy-row { background-color: #e67e22; color: white; padding: 6px 12px; font-size: 12px; }
+        .btn-copy-row:hover { background-color: #d35400; }
+        
+        .toast { display: none; color: #27ae60; font-size: 14px; font-weight: bold; }
+        .toast-row { display: none; color: #e67e22; font-size: 12px; font-weight: bold; }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 15px; }
+        th, td { border: 1px solid #bdc3c7; padding: 6px 10px; text-align: left; }
+        th { background-color: #f1f2f6; color: #2c3e50; font-weight: bold; }
+        .traffic-cell { font-weight: 600; color: #1b3a4b; background-color: #edf2f4; text-align: right; }
+        .separator-row td { background-color: #ffff00; height: 14px; padding: 0; }
+
+        /* Style Tabel Horizontal Excel Copier */
+        .excel-style-table { font-family: Calibri, Arial, sans-serif; font-size: 11px; white-space: nowrap; }
+        .excel-style-table th { background-color: #ffffff; color: #000000; font-weight: normal; border: 1px solid #000000; text-align: center; padding: 5px; }
+        .excel-style-table td { border: 1px solid #000000; padding: 4px 6px; }
+        .bg-blank { background-color: #f2f2f2; min-width: 20px; }
+        .center-text { text-align: center; }
+        .right-text { text-align: right; font-weight: bold; padding-right: 5px; }
+        .status-up { text-align: center; color: green; font-weight: bold; }
+        
+        .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
+        .form-cell { display: flex; flex-direction: column; flex: 1; }
+        .form-cell label { font-size: 12px; font-weight: bold; margin-bottom: 5px; }
+        .form-cell input, .form-cell select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand">📊 KAI NOC Control Center</div>
+    <div class="sidebar-menu">
+        <div class="nav-link"><a href="file:///D:/Nauval/NOCMission.html" class="link-to">📝 Generator Laporan</a></div>
+        <div class="nav-link"><a href="file:///D:/Nauval/test.html" class="link-to">📝 Data Extractor Excel</a></div>
+        <div class="nav-link"><a href="file:///D:/Nauval/RFO.html" class="link-to">📝 Template RFO</a></div>
+        <div class="nav-link"><a href="file:///D:/Nauval/GangguanJaringan.html" class="link-to">📝 Generator Tiket Daerah</a></div>
+        <div class="nav-link"><a href="file:///D:/Nauval/LaporanDinasan.html" class="link-to">📝 Laporan Dinasan</a></div>
+        <div class="nav-link"><a href="file:///D:/Nauval/AkhirDinasan.html" class="link-to">📝 Laporan Akhir Dinasan EXCEL</a></div>
+    </div>
+</div>
+
+<div class="main-content">
+    
+    <div class="container">
+        <div class="table-header-inline" style="border-bottom: none; margin-bottom: 5px;">
+            <h3>📥 1. Input Teks Telegram</h3>
+        </div>
+        <div class="form-row">
+            <div class="form-cell">
+                <label>Tanggal Laporan:</label>
+                <input type="date" id="inputDate">
+            </div>
+            <div class="form-cell">
+                <label>Pilih Shift:</label>
+                <select id="selectShift">
+                    <option value="Shift 1">Shift 1</option>
+                    <option value="Shift 2">Shift 2</option>
+                    <option value="Shift 3">Shift 3</option>
+                </select>
+            </div>
+        </div>
+        <textarea id="telegramInput" placeholder="Paste rekap chat Telegram di sini..."></textarea>
+        <div class="btn-group">
+            <button class="btn-process" onclick="processData()">⚙️ Proses Data</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="table-header-inline">
+            <h3>📊 2. Preview Tabel & Salin</h3>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <button class="btn-copy" onclick="copyTrafficOnly()">📋 Copy Data Only</button>
+                <div id="toastMsg" class="toast">✅ Disalin!</div>
+            </div>
+        </div>
+        <table>
+            <thead><tr><th>Nama Interface / Link Description</th><th>Peak Traffic</th></tr></thead>
+            <tbody id="tableBody">
+                <tr><td colspan="2" style="text-align: center; color: #7f8c8d; padding: 20px;">Belum ada data.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="container">
+        <div class="table-header-inline">
+            <h3>📈 3. Preview Internet Transit</h3>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span id="toastT3" class="toast-row">Copied!</span>
+                <button class="btn-copy-row" onclick="copyRowTransit()">📋 Copy Row Data</button>
+            </div>
+        </div>
+        <table class="excel-style-table">
+            <thead>
+                <tr>
+ <!--                    <th>A (Tgl)</th>
+                    <th>B (Provider)</th>
+                    <th class="bg-blank">C</th>
+                    <th>D (Value)</th>
+                    <th>E (Status)</th>
+                    <th class="bg-blank">F</th>
+                    <th>G (Lokasi)</th>
+                    <th>H (Provider)</th>
+                    <th class="bg-blank">I</th>
+                    <th>J (Value)</th>
+                    <th>K (Status)</th> -->
+                    <th>A (Tgl)</th>
+                    <th>B (Lokasi)</th>
+                    <th>C (Porvider)</th>
+                    <th class="bg-blank">D</th>
+                    <th>E (Value)</th>
+                    <th>F (Status)</th>
+                    <th class="bg-blank">G</th>
+                    <th>H (Lokasi)</th>
+                    <th>I (Provider)</th>
+                    <th class="bg-blank">J</th>
+                    <th>K (Value)</th>
+                    <th>L (Status)</th>
+                </tr>
+            </thead>
+            <tbody id="transitTableBody">
+                <tr><td colspan="11" style="text-align: center; color: #7f8c8d; padding: 15px;">Belum ada data.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="container">
+        <div class="table-header-inline">
+            <h3>📈 4. Preview Metronet</h3>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span id="toastT4" class="toast-row">Copied!</span>
+                <button class="btn-copy-row" onclick="copyRowMetronet()">📋 Copy Row Data</button>
+            </div>
+        </div>
+        <table class="excel-style-table">
+            <thead>
+                <tr>
+                    <th>A (Tgl)</th><th>B (Lokasi)</th><th>C (Provider)</th><th class="bg-blank">D</th><th>E (Value)</th><th>F (Status)</th><th class="bg-blank">G</th>
+                    <th>H (Lokasi)</th><th>I (Provider)</th><th class="bg-blank">J</th><th>K (Value)</th><th>L (Status)</th><th class="bg-blank">M</th>
+                    <th>N (Lokasi)</th><th>O (Provider)</th><th class="bg-blank">P</th><th>Q (Value)</th><th>R (Status)</th><th class="bg-blank">S</th>
+                    <th>T (Lokasi)</th><th>U (Provider)</th><th class="bg-blank">V</th><th>W (Value)</th><th>X (Status)</th><th class="bg-blank">Y</th>
+                    <th>Z (Lokasi)</th><th>AA (Provider)</th><th class="bg-blank">AB</th><th>AC (Value)</th><th>AD (Status)</th><th class="bg-blank">AE</th>
+                    <th>AF (Lokasi)</th><th>AG (Provider)</th><th class="bg-blank">AH</th><th>AI (Value)</th><th>AJ (Status)</th><th class="bg-blank">AK</th>
+                </tr>
+            </thead>
+            <tbody id="metronetTableBody">
+                <tr><td colspan="37" style="text-align: center; color: #7f8c8d; padding: 15px;">Belum ada data.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="container">
+        <div class="table-header-inline">
+            <h3>📈 5. Preview Internet Dedicated</h3>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span id="toastT5" class="toast-row">Copied!</span>
+                <button class="btn-copy-row" onclick="copyRowDedicated()">📋 Copy Row Data</button>
+            </div>
+        </div>
+        <table class="excel-style-table">
+            <thead>
+                <tr>
+                    <th>A (Tgl)</th><th>B (Lokasi)</th><th>C (Provider)</th><th class="bg-blank">D</th><th>E (Value)</th><th>F (Status)</th><th class="bg-blank">G</th>
+                    <th>H (Lokasi)</th><th>I (Provider)</th><th class="bg-blank">J</th><th>K (Value)</th><th>L (Status)</th><th class="bg-blank">M</th>
+                    <th>N (Lokasi)</th><th>O (Provider)</th><th class="bg-blank">P</th><th>Q (Value)</th><th>R (Status)</th><th class="bg-blank">S</th>
+                    <th>T (Lokasi)</th><th>U (Provider)</th><th class="bg-blank">V</th><th>W (Value)</th><th>X (Status)</th>
+                </tr>
+            </thead>
+            <tbody id="dedicatedTableBody">
+                <tr><td colspan="24" style="text-align: center; color: #7f8c8d; padding: 15px;">Belum ada data.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="container">
+        <div class="table-header-inline">
+            <h3>📈 6. Extract Value: WAN Settlement (Telkom)</h3>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span id="toastT6" class="toast-row">Copied!</span>
+                <button class="btn-copy-row" onclick="copyRowTelkom()" style="background-color: #8e44ad;">📋 Copy Value Only</button>
+            </div>
+        </div>
+        <table class="excel-style-table" style="max-width: 500px;">
+            <thead>
+                <tr>
+                    <th>Nama Interface Terdeteksi</th>
+                    <th>Peak Value (Angka Murni)</th>
+                </tr>
+            </thead>
+            <tbody id="telkomTableBody">
+                <tr><td colspan="2" style="text-align: center; color: #7f8c8d; padding: 15px;">Belum ada data.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+let globalClipboardString = "";
+let rowDataStrings = { t3: "", t4: "", t5: "", t6: "" };
+
+document.getElementById('inputDate').valueAsDate = new Date();
+
+function processData() {
+    const rawText = document.getElementById('telegramInput').value;
+    const linkRegex = /LINK:\s*([^\n]+)/g;
+    const trafficRegex = />>\s*Peak\s*Traffic:\s*([0-9.]+\s*(?:Mbps|Kbps|bps|Gbps))/g;
+    
+    let links = []; let traffics = []; let match;
+    while ((match = linkRegex.exec(rawText)) !== null) links.push(match[1].trim());
+    while ((match = trafficRegex.exec(rawText)) !== null) traffics.push(match[1].trim());
+    if (links.length === 0 || traffics.length === 0) { alert("Format teks tidak dikenali."); return; }
+    
+    // TABEL 2 (VERTIKAL COPY)
+    let tableHtml = ""; let excelTextArray = [];
+    for (let i = 0; i < links.length; i++) {
+        if (i === 7 || i === 11 || i === 15) {
+            tableHtml += `<tr class="separator-row"><td colspan="2"></td></tr>`;
+            excelTextArray.push(""); 
+        }
+        tableHtml += `<tr><td>${links[i]}</td><td class="traffic-cell">${traffics[i]||"-"}</td></tr>`;
+        excelTextArray.push(traffics[i]||"-");
+    }
+    if (links.length >= 15) tableHtml += `<tr class="separator-row"><td colspan="2"></td></tr>`;
+    document.getElementById('tableBody').innerHTML = tableHtml;
+    globalClipboardString = excelTextArray.join("\n");
+
+    // TANGGAL & SHIFT LABEL
+    const rawDate = document.getElementById('inputDate').value;
+    const currentShift = document.getElementById('selectShift').value;
+    let formattedDate = "12/06/2026"; 
+    if (rawDate) {
+        const d = new Date(rawDate);
+        formattedDate = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+    const dateTimeLabel = `${formattedDate} | ${currentShift}`;
+
+    // RE-MAPPING
+    let transLintasarta = "-", transCbn = "-";
+    let metro1 = "-", metro2 = "-", metro3 = "-", metro4 = "-", metro5 = "-", metro6 = "-";
+    let dedFiberstar = "-", dedJalalintas = "-", dedLintasarta = "-", dediForte = "-";
+    let telkomSettlement = "-";
+
+    for (let x = 0; x < links.length; x++) {
+        const nameUpper = links[x].toUpperCase(); const val = traffics[x];
+        
+        if (nameUpper.includes("IP_TRANSIT") || nameUpper.includes("LAN-KAI")) transLintasarta = val;
+        if (nameUpper.includes("CBN")) transCbn = val;
+        
+        if (nameUpper.includes("XE-0/1/0") || nameUpper.includes("TO-INET-DEDICATED-LINTAS")) metro1 = val;
+        if (nameUpper.includes("XE-1/1/1") || nameUpper.includes("TO-INET-DEDICATED-IFORTE")) metro2 = val;
+        if (nameUpper.includes("XE-0/0/43") || nameUpper.includes("METRO-LINTAS-DCD")) metro3 = val;
+        if (nameUpper.includes("XE-1/0/43") || nameUpper.includes("METRO-IFORTE-DCD")) metro4 = val;
+        if (nameUpper.includes("XE-0/0/36") || nameUpper.includes("METRO-LINTAS-TO-DCC")) metro5 = val;
+        if (nameUpper.includes("XE-1/0/36") || nameUpper.includes("METRO-IFORTE-DCC")) metro6 = val;
+
+        if (nameUpper.includes("MULTIGE0/0/24") || nameUpper.includes("FIBERSTAR")) dedFiberstar = val;
+        if (nameUpper.includes("XGIGABITETHERNET0/0/1") || nameUpper.includes("JALALINTAS")) dedJalalintas = val;
+        if (nameUpper.includes("XE-0/0/2") || nameUpper.includes("METRO_DCI-DCD_LA")) dedLintasarta = val;
+        if (nameUpper.includes("XE-1/0/2") || nameUpper.includes("METRO_DCI-DCD_IFORTE")) dediForte = val;
+
+        if (nameUpper.includes("WAN_SETTLETMENT") || nameUpper.includes("WAN_SETTLEMENT") || nameUpper.includes("GIGABITETHERNET0/2")) {
+            telkomSettlement = val;
+        }
+    }
+
+    // TABEL 3: INTERNET TRANSIT (DITAMBAHKAN "" UNTUK KOLOM B HIDDEN!)
+    document.getElementById('transitTableBody').innerHTML = `<tr>
+        <td class="center-text">${dateTimeLabel}</td>
+        <td>Bandung</td>
+        <td>Internet Transit (Lintasarta)</td>
+        <td class="bg-blank"></td>
+        <td class="right-text">${transLintasarta}</td>
+        <td class="status-up">Up</td>
+        <td class="bg-blank"></td>
+        <td class="center-text">Cibitung</td>
+        <td>Internet Transit (CBN)</td>
+        <td class="bg-blank"></td>
+        <td class="right-text">${transCbn}</td>
+        <td class="status-up">Up</td>
+    </tr>`;
+    
+    rowDataStrings.t3 = [
+        dateTimeLabel, 
+        "Bandung",
+        "Internet Transit (Lintasarta)", 
+        "", 
+        transLintasarta, 
+        "Up", 
+        "", 
+        "Cibitung", 
+        "Internet Transit (CBN)", 
+        "", 
+        transCbn, 
+        "Up"
+    ].join("\t");
+
+    // TABEL 4: METRONET (TYPO METRO 5/6 DI CIBITUNG SUDAH DIPERBAIKI!)
+    document.getElementById('metronetTableBody').innerHTML = `<tr>
+        <td class="center-text">${dateTimeLabel}</td>
+        <td class="center-text">Bandung</td><td>Metronet KP - DCI 1 (Lintas)</td><td class="bg-blank"></td><td class="right-text">${metro1}</td><td class="status-up">Up</td><td class="bg-blank"></td>
+        <td class="center-text">Bandung</td><td>Metronet KP - DCI 2 (iForte)</td><td class="bg-blank"></td><td class="right-text">${metro2}</td><td class="status-up">Up</td><td class="bg-blank"></td>
+        <td class="center-text">Cibitung</td><td>Metronet DCI - BDx 1 (Lintas)</td><td class="bg-blank"></td><td class="right-text">${metro3}</td><td class="status-up">Up</td><td class="bg-blank"></td>
+        <td class="center-text">Cibitung</td><td>Metronet DCI - BDx 2 (iForte)</td><td class="bg-blank"></td><td class="right-text">${metro4}</td><td class="status-up">Up</td><td class="bg-blank"></td>
+        <td class="center-text">Jatiluhur</td><td>Metronet BDx - KP 1 (Lintas)</td><td class="bg-blank"></td><td class="right-text">${metro5}</td><td class="status-up">Up</td><td class="bg-blank"></td>
+        <td class="center-text">Jatiluhur</td><td>Metronet BDx - KP 2 (iForte)</td><td class="bg-blank"></td><td class="right-text">${metro6}</td><td class="status-up">Up</td><td class="bg-blank"></td>
+    </tr>`;
+    
+    rowDataStrings.t4 = [
+        dateTimeLabel, 
+        // "", // <--- KUNCI KOLOM B HIDDEN
+        "Bandung", "Metronet KP - DCI 1 (Lintas)", "", metro1, "Up", "",
+        "Bandung", "Metronet KP - DCI 2 (iForte)", "", metro2, "Up", "",
+        "Cibitung", "Metronet DCI - BDx 1 (Lintas)", "", metro3, "Up", "",
+        "Cibitung", "Metronet DCI - BDx 2 (iForte)", "", metro4, "Up", "",
+        "Jatiluhur", "Metronet BDx - KP 1 (Lintas)", "", metro5, "Up", "",
+        "Jatiluhur", "Metronet BDx - KP 2 (iForte)", "", metro6, "Up", ""
+    ].join("\t");
+
+    // TABEL 5: INTERNET DEDICATED
+    document.getElementById('dedicatedTableBody').innerHTML = `<tr>
+        <td class="center-text">${dateTimeLabel}</td>
+        <td class="center-text">Bandung</td><td>Internet Dedicated (Fiberstar)</td><td class="bg-blank"></td><td class="right-text">${dedFiberstar}</td><td class="status-up">Up</td><td class="bg-blank"></td>
+        <td class="center-text">Cibitung</td><td>Internet Dedicated (Jalalintas)</td><td class="bg-blank"></td><td class="right-text">${dedJalalintas}</td><td class="status-up">Up</td><td class="bg-blank"></td>
+        <td class="center-text">Jatiluhur</td><td>Internet Dedicated (Lintasarta)</td><td class="bg-blank"></td><td class="right-text">${dedLintasarta}</td><td class="status-up">Up</td><td class="bg-blank"></td>
+        <td class="center-text">Jatiluhur</td><td>Internet Dedicated (IForte)</td><td class="bg-blank"></td><td class="right-text">${dediForte}</td><td class="status-up">Up</td>
+    </tr>`;
+    
+    rowDataStrings.t5 = [
+        dateTimeLabel,
+        // "", // <--- KUNCI KOLOM B HIDDEN
+        "Bandung", "Internet Dedicated (Fiberstar)", "", dedFiberstar, "Up", "",
+        "Cibitung", "Internet Dedicated (Jalalintas)", "", dedJalalintas, "Up", "",
+        "Jatiluhur", "Internet Dedicated (Lintasarta)", "", dedLintasarta, "Up", "",
+        "Jatiluhur", "Internet Dedicated (IForte)", "", dediForte, "Up"
+    ].join("\t");
+
+    // TABEL 6: WAN SETTLEMENT
+    document.getElementById('telkomTableBody').innerHTML = `<tr>
+        <td class="center-text">GigabitEthernet0/2 (WAN_settletment_telkom)</td>
+        <td class="right-text" style="font-size: 14px; color: #d35400;">${telkomSettlement}</td>
+    </tr>`;
+    rowDataStrings.t6 = telkomSettlement;
+}
+
+function executeCopy(text, toastId) {
+    if (!text) { alert("Proses data terlebih dahulu!"); return; }
+    navigator.clipboard.writeText(text).then(() => {
+        const toast = document.getElementById(toastId);
+        toast.style.display = 'inline';
+        setTimeout(() => { toast.style.display = 'none'; }, 2000);
+    });
+}
+
+function copyRowTransit() { executeCopy(rowDataStrings.t3, 'toastT3'); }
+function copyRowMetronet() { executeCopy(rowDataStrings.t4, 'toastT4'); }
+function copyRowDedicated() { executeCopy(rowDataStrings.t5, 'toastT5'); }
+function copyRowTelkom() { executeCopy(rowDataStrings.t6, 'toastT6'); }
+
+function copyTrafficOnly() {
+    if (!globalClipboardString) { alert("Klik 'Proses Data' terlebih dahulu!"); return; }
+    navigator.clipboard.writeText(globalClipboardString).then(() => {
+        const toast = document.getElementById('toastMsg');
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 2000);
+    });
+}
+</script>
+
+</body>
+</html>

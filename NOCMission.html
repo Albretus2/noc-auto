@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOC Mission Control - Generator Laporan</title>
+    <style>
+        :root {
+            --dark-bg: #222d32;
+            --dark-hover: #1a2226;
+            --primary: #007bff;
+            --success: #28a745;
+            --warning: #f39c12;
+            --danger: #dc3545;
+            --light-bg: #f4f6f9;
+            --text-muted: #b8c7ce;
+        }
+        
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            margin: 0;
+            padding: 0;
+            color: #333;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR LAYOUT */
+        .sidebar {
+            width: 260px;
+            background-color: var(--dark-bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-brand {
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            background-color: var(--dark-hover);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            padding: 15px 0;
+            gap: 5px;
+        }
+
+        .nav-link {
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: rgba(255,255,255,0.05);
+            border-left: 4px solid var(--primary);
+        }
+
+        /* CONTENT AREA */
+        .main-content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        /* GRID SYSTEM */
+        .generator-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 1100px) {
+            .generator-grid { grid-template-columns: 1fr; }
+        }
+
+        /* CARD PANEL */
+        .card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            margin-bottom: 20px;
+        }
+        
+        .card h3 {
+            margin-top: 0;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 8px;
+            color: var(--dark-bg);
+            font-size: 16px;
+        }
+
+        /* COMPONENT FORM ELEMENTS */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; color: #444; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; font-size: 14px;
+        }
+        .form-group select { background-color: #fff; font-weight: bold; color: var(--primary); border: 1.5px solid var(--primary); }
+        
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 12px; background: #f9f9f9; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        .checkbox-label { display: flex; align-items: center; gap: 6px; font-weight: normal !important; font-size: 14px; cursor: pointer; }
+        .checkbox-label input { width: auto !important; cursor: pointer; }
+
+        /* BUTTONS */
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        button {
+            padding: 12px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; transition: background 0.2s; font-size: 14px;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #0056b3; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #218838; }
+
+        /* OUTPUT COMPONENT */
+        pre {
+            background: var(--dark-bg); color: #fff; padding: 15px; border-radius: 4px; overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace; font-size: 13px; white-space: pre-wrap;
+            min-height: 615px; margin-bottom: 15px; margin-top: 0; border: 1px solid #1a2226;
+        }
+        
+        .event-field { display: block; }
+        .tumpangan-field { display: none; }
+        .link-to {
+            color: white;
+            text-decoration: none;
+        }
+
+/* Terapkan pada class yang dituju */
+.link-to {
+    display: inline-block; /* Wajib agar bisa berputar */
+    transition: all 0.3s ease;
+}
+
+.link-to:hover {
+    color: red;
+    /* Menjalankan animasi 'spin' selama 1 detik, linear, dan diulang terus (infinite) */
+    animation: spin 1s linear infinite;
+    /* Tambahan efek pergeseran */
+    transform: translate(10px, 10px);
+}
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand">📊 KAI NOC Control Center</div>
+    <div class="sidebar-menu">
+        <div class="nav-link"><a href="file:///D:/Nauval/NOCMission.html" class="link-to">📝 Generator Laporan</a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/test.html" class="link-to">📝 Data Extractor Excel </a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/RFO.html" class="link-to">📝 Template RFO </a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/GangguanJaringan.html" class="link-to">📝 Generator Tiket Daerah</a></div>
+        <div class="nav-link"><a href="file:///D:/Nauval/LaporanDinasan.html" class="link-to">📝 Laporan Dinasan</a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/AkhirDinasan.html" class="link-to">📝 Laporan Akhir Dinasan EXCEL</a></div>
+    </div>
+</div>
+
+
+
+<div class="main-content">
+    <div class="card" style="margin-bottom: 15px; padding: 12px 20px;">
+        <label style="color: var(--primary); font-size: 14px; font-weight: bold; display: block; margin-bottom: 5px;">🎯 Pilih Template Laporan / Broadcast</label>
+        <select id="templateSelector" onchange="handleTemplateSwitch()" style="width: 100%; padding: 10px;">
+            <option value="event-monitoring">🚨 [DETIL EVENT] High Traffic Event Monitoring</option>
+            <option value="down-tumpangan">🔌 [DOWN] Laporan ke Daerah Tumpangan</option>
+            <option value="down-indibiz">🌐 [DOWN] Perangkat Link INDIBIZ</option>
+            <option value="down-icon-indibiz">🏢 [DOWN] Perangkat Perusahaan ICON &amp; INDIBIZ</option>
+            <option value="down-icon">⚡ [DOWN] Perangkat Perusahaan ICON</option>
+            <option value="down-dedicated-icon">💎 [DOWN] Link DEDICATED ICON</option>
+            <option value="down-fo">🧵 [DOWN] Link Infrastruktur FO (Fiber Optic)</option>
+            <option value="up">💚 [UP / RECOVERY] Perangkat Kembali Normal</option>
+            <option value="down-eos">💙 [DOWN EOS] Template ke EOS</option>
+        </select>
+    </div>
+
+    <div class="generator-grid">
+        <div class="card">
+            <h3>📝 Konfigurasi Input Pemberitahuan</h3>
+            
+            <div class="form-group">
+                <label>Pelapor (NOC)</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Albert" onchange="generateReport()"> Albert</label>
+                    <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Gaizka" onchange="generateReport()"> Gaizka</label>
+                    <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Nauval" checked="" onchange="generateReport()"> Nauval</label>
+                    <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Rizky" onchange="generateReport()"> Rizky</label>
+                    <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Stef" onchange="generateReport()"> Stef</label>
+                </div>
+            </div>
+
+            <div id="wrapper-event-fields" class="event-field" style="display: none;">
+                <div class="form-group">
+                    <label>Judul Event / Link Monitoring</label>
+                    <input type="text" id="judul" value="High Traffic Bandwidth Usage Metronet DC &lt;&gt; DCC" oninput="generateReport()">
+                </div>
+                <div class="form-group">
+                    <label>No. Tiket</label>
+                    <input type="text" id="tiket" value="On progress" oninput="generateReport()">
+                </div>
+                <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label>Waktu Mulai</label>
+                        <input type="datetime-local" id="waktuMulai" value="2026-06-10T21:06" onchange="generateReport()">
+                    </div>
+                    <div>
+                        <label>Waktu Selesai</label>
+                        <input type="datetime-local" id="waktuSelesai" value="2026-06-10T22:00" onchange="generateReport()">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Source / Objek Monitoring</label>
+                    <input type="text" id="source" value="Solarwinds (NMS)" oninput="generateReport()">
+                </div>
+                <div class="form-group">
+                    <label>Deskripsi Lonjakan Aktivitas</label>
+                    <textarea id="deskripsi" rows="4" oninput="generateReport()">Between 172.16.13.98 ( IP Rubrik) and hci4-dcc.kai.id ada aktivitas backup dari rubrik ke vm di dci
+Between 172.16.9.89 ( IP NAS ) and vm-db-sikeska-prd-dcc-172.18.56.102 = ada aktivitas backup schedule
+Between 172.16.13.99 (rubrik) and 172.18.0.10/11 (vmware ESXi )
+172.16.13.100 (rubrik) and hci4-dcc.kai.id ada aktivitas backup schedule dari rubrik ke vm di dcc</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Dampak Layanan</label>
+                    <input type="text" id="dampak" value="Tidak ada dampak layanan" oninput="generateReport()">
+                </div>
+                <div class="form-group">
+                    <label>Tindak Lanjut</label>
+                    <textarea id="tindakLanjut" rows="2" oninput="generateReport()">Koordinasi dengan tim DC terkait aktivitas lonjakan yang terjadi dan melaporkan lonjakan tersebut ke tim ITON</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Hasil Akhir</label>
+                    <input type="text" id="hasil" value="Monitoring traffic realtime saat ini sudah normal" oninput="generateReport()">
+                </div>
+                <div class="form-group">
+                    <label>Pencegahan</label>
+                    <input type="text" id="pencegahan" value="Monitoring" oninput="generateReport()">
+                </div>
+            </div>
+
+            <div id="wrapper-tumpangan-fields" class="tumpangan-field" style="display: block;">
+                <div class="form-group">
+                    <label id="label-daftar-perangkat">Daftar Perangkat / Link Down (Pisahkan dengan Baris Baru)</label>
+                    <textarea id="listPerangkat" rows="6" oninput="generateReport()">DAOP2-RUMAH-DINAS-CISANGKUY-SDWAN-VPN1-INDIBIZ
+DAOP2-RUMAH-DINAS-CISANGKUY-SDWAN-VPN3-INDIBIZ</textarea>
+                </div>
+                <div class="form-group" id="container-note-field" style="display: block;">
+                    <label>Catatan Intruksi Pengecekan (Note : )</label>
+                    <textarea disabled="" id="noteText" rows="3" oninput="generateReport()"></textarea>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-primary" style="width: 100%;" onclick="generateReport()">🔄 Generate Teks</button>
+            </div>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <h3>📱 Preview Pesan Broadcast (Telegram)</h3>
+                <pre id="telegramOutput">Dear Tim <br>Menginformasikan berikut monitoring NMS termonitor Down : <br><br>DAOP2-RUMAH-DINAS-CISANGKUY-SDWAN-VPN1-INDIBIZ<br>DAOP2-RUMAH-DINAS-CISANGKUY-SDWAN-VPN3-INDIBIZ<br><br>Note : Mohon dilakukan pengecekan tunnel dilokasi tersebut Team.<br><br>Demikian informasi disampaikan, terima kasih.<br>NOC - Nauval</pre>
+                <button class="btn-success" style="width: 100%;" onclick="copyReport()">📋 Copy Teks Telegram</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const defaultNotes = {
+    "down-tumpangan": "Mohon dilakukan pengecekan pada jalur konektivitas kabel Fo ke arah tumpangannya, dan SW FO",
+    "down-indibiz": "Mohon dilakukan pengecekan indikator perangkat Forti,modem INDIBIZ serta foto SN modem dan PIC di lokasi",
+    "down-icon-indibiz": "Mohon dilakukan pengecekan indikator perangkat Forti, modem ICON serta foto perangkat BDCOM dan INDIBIZ serta foto SN modem dan PIC di lokasi. Apakah dilokasi listriknya normal Team? 🙏",
+    "down-icon": "Mohon dilakukan pengecekan indikator perangkat Forti dan modem ICON, serta foto perangkat BDCOM dan PIC di lokasi",
+    "down-dedicated-icon": "Mohon dilakukan pengecekan dan mengirimkan foto perangkat Forti serta modem ICON",
+    "down-fo": "mohon untuk di lakukan pengecekan pada perangkat switch FO beserta instalasi perkabelannya",
+    "down-eos": "Mohon dilakukan pengecekan tunnel dilokasi tersebut Team.",
+    "up": "",
+};
+
+const defaultDevicesSample = {
+    "down-tumpangan": "SW-ARUBA-ACC4-LOS-RANGKABAWAH",
+
+    "down-indibiz": "DAOP2-RUMAH-DINAS-CISANGKUY-SDWAN-VPN1-INDIBIZ\nDAOP2-RUMAH-DINAS-CISANGKUY-SDWAN-VPN3-INDIBIZ",
+
+    "down-icon-indibiz": "DAOP2-ST-BANDREK\nDAOP2-ST-WARUNG-BANDREK-SDWAN-VPN1-INDIBIZ\nDAOP2-ST-WARUNG-BANDREK-SDWAN-VPN2-ICON\nDAOP2-ST-WARUNG-BANDREK-SDWAN-VPN3-INDIBIZ\nDAOP2-ST-WARUNG-BANDREK-SDWAN-VPN4-ICON"
+    ,
+    "down-icon": "DIVRE4-ST-PENINJAUAN-SDWAN-VPN2-ICON\nDIVRE4-ST-PENINJAUAN-SDWAN-VPN4-ICON",
+
+    "down-dedicated-icon": "DAOP8-KLINIK-MEDISKA-SURABAYA-GUBENG-DEDICATED-ICON",
+
+    "down-fo": "DAOP5-SW-FO-ST-BUTUH\nDAOP5-SW-FO-ST-GOMBONG\nDAOP5-SW-FO-ST-IJO\nDAOP5-SW-FO-ST-KARANGANYAR\nDAOP5-SW-FO-ST-KEBUMEN",
+
+    "down-eos": "DAOP2-RUMAH-DINAS-CISANGKUY-SDWAN-VPN1-INDIBIZ\nDAOP2-RUMAH-DINAS-CISANGKUY-SDWAN-VPN3-INDIBIZ",
+
+    "up": "DAOP1-BASOETTA-SDWAN-VPN2-ICON\nDAOP1-BASOETTA-SDWAN-VPN4-ICON",
+};
+
+function handleTemplateSwitch() {
+    const selected = document.getElementById('templateSelector').value;
+    const eventWrapper = document.getElementById('wrapper-event-fields');
+    const tumpanganWrapper = document.getElementById('wrapper-tumpangan-fields');
+    const noteContainer = document.getElementById('container-note-field');
+    const labelDaftar = document.getElementById('label-daftar-perangkat');
+
+    if (selected === 'event-monitoring') {
+        eventWrapper.style.display = 'block';
+        tumpanganWrapper.style.display = 'none';
+    } else {
+        eventWrapper.style.display = 'none';
+        tumpanganWrapper.style.display = 'block';
+        
+        document.getElementById('listPerangkat').value = defaultDevicesSample[selected] || "";
+        
+        if (selected.startsWith('up-')) {
+            noteContainer.style.display = 'none';
+            labelDaftar.innerText = "Daftar Perangkat / Link Recovery UP (Pisahkan dengan Baris Baru)";
+        } else {
+            noteContainer.style.display = 'block';
+            labelDaftar.innerText = "Daftar Perangkat / Link Down (Pisahkan dengan Baris Baru)";
+            document.getElementById('noteText').value = defaultNotes[selected] || "";
+        }
+    }
+    generateReport();
+}
+
+function formatIndonesianDateTime(dateTimeStr) {
+    if (!dateTimeStr) return "-";
+    const parts = dateTimeStr.split('T');
+    if (parts.length !== 2) return dateTimeStr;
+    const dateParts = parts[0].split('-'); 
+    const timeParts = parts[1].split(':'); 
+    return `${dateParts[2]}/${dateParts[1]}/${dateParts[0]} Pukul ${timeParts[0]}.${timeParts[1]} WIB`;
+}
+
+function getPelaporString() {
+    const checkboxes = document.querySelectorAll('.pelapor-cb');
+    let selected = [];
+    checkboxes.forEach(cb => { if (cb.checked) selected.push(cb.value); });
+    
+    if (selected.length === 0) return '-';
+    if (selected.length === 1) return selected[0];
+    if (selected.length === 2) return selected.join(' & ');
+    const last = selected.pop();
+    return selected.join(', ') + ' & ' + last;
+}
+
+function generateReport() {
+    const templateType = document.getElementById('templateSelector').value;
+    const pelaporStr = getPelaporString();
+    const totalPelaporTerpilih = document.querySelectorAll('.pelapor-cb:checked').length;
+    let txt = '';
+
+    if (templateType === 'event-monitoring') {
+        const judul = document.getElementById('judul').value;
+        const tiket = document.getElementById('tiket').value;
+        const source = document.getElementById('source').value;
+        const dampak = document.getElementById('dampak').value;
+        const tindakLanjut = document.getElementById('tindakLanjut').value;
+        const hasil = document.getElementById('hasil').value;
+        const pencegahan = document.getElementById('pencegahan').value;
+        const waktuMulai = formatIndonesianDateTime(document.getElementById('waktuMulai').value);
+        const waktuSelesai = formatIndonesianDateTime(document.getElementById('waktuSelesai').value);
+        
+        const deskripsiRaw = document.getElementById('deskripsi').value.split('\n');
+        let telegramDeskripsi = '';
+        let counter = 1;
+        deskripsiRaw.forEach(line => {
+            if(line.trim() !== "") { telegramDeskripsi += `${counter}. ${line.trim()}\n`; counter++; }
+        });
+
+        txt = `[EVENT MONITORING] ${judul}\n\n` +
+              `Pelapor : NOC (${pelaporStr})\n\n` +
+              `Waktu Mulai : ${waktuMulai}\n` +
+              `Waktu Selesai : ${waktuSelesai}\n\n` +
+              `Source :\n${source}\n\n` +
+              `Deskripsi :\nLonjakan dikarenakan adanya beberapa aktivitas berikut:\n${telegramDeskripsi}\n` +
+              `Dampak :\n${dampak}\n\n` +
+              `Objek Monitoring :\n${source}\n\n` +
+              `Tindak Lanjut :\n${tindakLanjut}\n\n` +
+              `Hasil :\n${hasil}\n\n` +
+              `Pencegahan :\n${pencegahan}\n\n` +
+              `No Tiket : ${tiket}`;
+              
+    } else {
+        const devicesText = document.getElementById('listPerangkat').value;
+        const noteValue = document.getElementById('noteText').value;
+        
+        let headerIntro = 'Dear Tim \nMenginformasikan berikut monitoring NMS termonitor Down \n';
+        let footerOutro = 'Demikian informasi disampaikan, terima kasih.';
+        
+        if (templateType === 'down-icon-indibiz' || templateType === 'down-icon') {
+            headerIntro = 'Dear Tim \nMenginformasikan berikut monitoring NMS termonitor Down dan Uptime Kuma termonitor Down  \n';
+        } else if (templateType === 'down-dedicated-icon') {
+            headerIntro = 'Dear Tim \nMenginformasikan berikut monitoring Uptime-kuma Termonitor Down  : \n';
+        } else if (templateType === 'down-fo') {
+            headerIntro = 'Dear Tim \nMenginformasikan berikut monitoring NMS termonitor Down: \n';
+            footerOutro = 'Demikian informasi yang dapat kami sampaikan, terimakasih.';
+        } else if (templateType === 'down-tumpangan') {
+            footerOutro = 'Demikian informasi yang dapat kami sampaikan, terimakasih.';
+        } else if (templateType === 'up') {
+            headerIntro = 'Dear Tim \nMenginformasikan berikut monitoring NMS termonitor sudah berangsur UP / Reply atau normal kembali  \n';
+            footerOutro = 'Demikian informasi yang dapat kami sampaikan, terima kasih.';
+        } else if (templateType === 'down-eos') {
+            headerIntro = 'Dear Tim \nMenginformasikan berikut monitoring NMS termonitor Down \n';
+            footerOutro = 'Demikian informasi disampaikan, terima kasih.';
+        }
+
+        txt = `${headerIntro}\n${devicesText}\n\n`;
+        
+        if (!templateType.startsWith('up-') && noteValue.trim() !== "") {
+            const labelNote = templateType === 'down-fo' ? 'note' : 'Note';
+            txt += `${labelNote} : ${noteValue}\n\n`;
+        }
+        
+        const prefixNocText = totalPelaporTerpilih > 1 ? "NOC Team - " : "NOC - ";
+        txt += `${footerOutro}\n${prefixNocText}${pelaporStr}`;
+    }
+    
+    document.getElementById('telegramOutput').innerText = txt;
+    return txt;
+}
+
+function copyReport() {
+    const txtOutput = generateReport();
+    navigator.clipboard.writeText(txtOutput).then(() => {
+        alert("Teks Telegram berhasil dicopy ke Clipboard!");
+    });
+}
+
+window.onload = function() {
+    handleTemplateSwitch();
+};
+</script>
+
+
+</body></html>

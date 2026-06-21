@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>NOC - Generator Laporan Dinasan</title>
+    <style>
+        :root { --dark-bg: #222d32; --dark-hover: #1a2226; --primary: #007bff; --success: #28a745; --light-bg: #f4f6f9; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--light-bg); margin: 0; padding: 0; display: flex; min-height: 100vh; }
+
+        /* SIDEBAR */
+        .sidebar { width: 260px; background-color: var(--dark-bg); color: white; display: flex; flex-direction: column; flex-shrink: 0; box-shadow: 2px 0 5px rgba(0,0,0,0.1); }
+        .sidebar-brand { padding: 20px; font-size: 18px; font-weight: bold; text-align: center; background-color: var(--dark-hover); border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .sidebar-menu { display: flex; flex-direction: column; padding: 15px 0; gap: 5px; }
+        .nav-link { color: white; padding: 12px 20px; text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 10px; background-color: rgba(255,255,255,0.05); border-left: 4px solid var(--primary); }
+        .link-to { color: white; text-decoration: none; }
+        .link-to:hover { color: red; }
+
+        /* CONTENT */
+        .main-content { flex: 1; padding: 25px; overflow-y: auto; }
+        .generator-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.03); margin-bottom: 20px; }
+        .card h3 { margin-top: 0; border-bottom: 2px solid var(--primary); padding-bottom: 8px; color: var(--dark-bg); font-size: 16px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; color: #444; }
+        
+        /* Textarea dengan fitur resize */
+        .form-group textarea { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            font-size: 14px; 
+            resize: vertical; /* BISA DITARIK PANJANG */
+            min-height: 300px; /* Tampilan awal lebih lega */
+        }
+        
+        .form-group select, .form-group input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+        .btn-success { background: #17a2b8; color: white; border: none; padding: 12px; width: 100%; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        pre { background: var(--dark-bg); color: #fff; padding: 15px; border-radius: 4px; font-family: 'Courier New', Courier, monospace; font-size: 13px; white-space: pre-wrap; min-height: 400px; }
+        
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; background: #f9f9f9; }
+        .checkbox-label { display: flex; align-items: center; gap: 5px; font-size: 13px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand">📊 KAI NOC Control Center</div>
+    <div class="sidebar-menu">
+        <div class="nav-link"><a href="file:///D:/Nauval/NOCMission.html" class="link-to">📝 Generator Laporan</a></div>
+        <div class="nav-link"><a href="file:///D:/Nauval/test.html" class="link-to">📝 Data Extractor Excel</a></div>
+        <div class="nav-link"><a href="file:///D:/Nauval/RFO.html" class="link-to">📝 Template RFO</a></div>
+        <div class="nav-link"><a href="file:///D:/Nauval/GangguanJaringan.html" class="link-to">📝 Generator Tiket Daerah</a></div>
+        <div class="nav-link"><a href="file:///D:/Nauval/LaporanDinasan.html" class="link-to">📝 Laporan Dinasan</a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/AkhirDinasan.html" class="link-to">📝 Laporan Akhir Dinasan EXCEL</a></div>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="generator-grid">
+        <div class="card">
+            <h3>📝 Konfigurasi Laporan</h3>
+            
+            <div class="form-group">
+                <label>Jenis Laporan</label>
+                <select id="reportMode" onchange="updateDates()">
+                    <option value="ITO">Laporan Shift (ITO)</option>
+                    <option value="ITSOL">Laporan Monitoring (ITSOL)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Pilih Pelapor (Tim NOC)</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Albert" onchange="generateReport()"> Albert</label>
+                    <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Gaizka" onchange="generateReport()"> Gaizka</label>
+                    <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Nauval" checked onchange="generateReport()"> Nauval</label>
+                    <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Rizky" onchange="generateReport()"> Rizky</label>
+                    <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Stef" onchange="generateReport()"> Stef</label>
+                </div>
+            </div>
+
+            <div id="ito-fields" style="display: block;">
+                <div class="form-group">
+                    <label>Shift</label>
+                    <select id="shiftType" onchange="updateDates()">
+                        <option value="Pagi">Pagi (06.00 s/d 14.00)</option>
+                        <option value="Siang">Siang (14.00 s/d 22.00)</option>
+                        <option value="Malam">Malam (22.00 s/d 06.00)</option>
+                    </select>
+                </div>
+            </div>
+                      <div id="ito-fields" style="display: block;">
+                <div class="form-group">
+                    <label>Template note</label>
+                </div>
+            </div>
+
+
+            <div class="form-group">
+                <label>Tanggal</label>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px;">
+                    <input type="date" id="dateStart" onchange="generateReport()">
+                    <input type="date" id="dateEnd" onchange="generateReport()">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>List Tiket Gangguan</label>
+                <textarea id="incidentList" rows="20" placeholder="- Gangguan Jaringan..." oninput="generateReport()"></textarea>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📱 Preview</h3>
+            <pre id="telegramOutput"></pre>
+            <button class="btn-success" onclick="copyReport()">📋 Copy Teks</button>
+
+            <div class="form-group" style="margin-top:10px;">
+                      <label style="font-size: 20px; color: ;"><b>Template note jaringan jika sudah normal</b></label>
+                <textarea id="incidentList" rows="20" placeholder="- Gangguan Jaringan..." oninput="generateReport()" disabled>
+Status : On monitoring
+Note : Jaringan di lokasi sudah kembali Up/Normal
+
+
+
+                </textarea>
+            </div>
+        </div>
+        <div></div>
+    </div>
+</div>
+
+<script>
+const shiftTimes = { "Pagi": "06.00 s/d 14.00", "Siang": "14.00 s/d 22.00", "Malam": "22.00 s/d 06.00" };
+
+function updateDates() {
+    const shift = document.getElementById('shiftType').value;
+    const mode = document.getElementById('reportMode').value;
+    const today = new Date();
+    const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
+    const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
+
+    document.getElementById('ito-fields').style.display = (mode === 'ITO') ? 'block' : 'none';
+
+    if (mode === 'ITSOL') {
+        document.getElementById('dateStart').valueAsDate = yesterday;
+        document.getElementById('dateEnd').valueAsDate = today;
+    } else {
+        document.getElementById('dateStart').valueAsDate = today;
+        document.getElementById('dateEnd').valueAsDate = (shift === "Pagi") ? tomorrow : today;
+    }
+    generateReport();
+}
+
+function formatDateToID(dateStr) {
+    if (!dateStr) return "";
+    const [y, m, d] = dateStr.split('-');
+    return `${d}/${m}/${y}`;
+}
+
+function getSignature() {
+    const checkboxes = document.querySelectorAll('.pelapor-cb:checked');
+    const selected = Array.from(checkboxes).map(cb => cb.value);
+    const prefix = (selected.length >= 2) ? "NOC Team" : "NOC";
+    
+    let names = (selected.length === 0) ? "Nauval" : (selected.length === 1) ? selected[0] : (selected.slice(0, -1).join(', ') + ' & ' + selected[selected.length - 1]);
+    return `${prefix} - ${names}`;
+}
+
+function generateReport() {
+    const mode = document.getElementById('reportMode').value;
+    const shift = document.getElementById('shiftType').value;
+    const start = formatDateToID(document.getElementById('dateStart').value);
+    const end = formatDateToID(document.getElementById('dateEnd').value);
+    const rawList = document.getElementById('incidentList').value;
+    const signature = getSignature();
+    
+    let incidentContent;
+    const trimmedList = rawList.trim();
+    
+    if (!trimmedList) {
+        incidentContent = "Nihil";
+    } else {
+        const blocks = trimmedList.split(/\n\s*\n/);
+        incidentContent = blocks.map(block => {
+            let trimmed = block.trim();
+            return trimmed.startsWith('-') ? trimmed : '- ' + trimmed;
+        }).join('\n\n');
+    }
+    
+    let dateRange = (start === end) ? start : `${start} s/d ${end}`;
+    let txt = "";
+
+    if (mode === 'ITO') {
+        const jam = shiftTimes[shift];
+        let greeting = (shift === 'Pagi') ? 'Selamat Siang' : (shift === 'Siang' ? 'Selamat Malam' : 'Selamat Pagi');
+        txt = `${greeting},\n` +
+              `Dengan hormat, izin melaporkan kondisi hari ini untuk monitoring Network Operation Center, tanggal ${dateRange} pukul ${jam} WIB :\n\n` +
+              `${incidentContent}\n\n` +
+              `Demikian informasi yang dapat kami sampaikan, terima kasih.\n` +
+              `${signature}`;
+    } else {
+        txt = `Berikut laporan monitoring jaringan yang termonitor dan tidak termonitor di NMS solarwinds tanggal ${dateRange} periode pukul 06.00 s/d 06.00 WIB\n\n` +
+              `${incidentContent}\n\n` +
+              `Demikian informasi yang dapat kami sampaikan, terima kasih.\n` +
+              `${signature}`;
+    }
+          
+    document.getElementById('telegramOutput').innerText = txt;
+}
+
+function copyReport() {
+    const txt = document.getElementById('telegramOutput').innerText;
+    navigator.clipboard.writeText(txt);
+    alert("Teks berhasil dicopy!");
+}
+
+window.onload = () => { updateDates(); };
+</script>
+</body>
+</html>

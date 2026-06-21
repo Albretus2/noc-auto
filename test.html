@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>NOC Data Extractor</title>
+    <style>
+         :root {
+            --dark-bg: #222d32;
+            --dark-hover: #1a2226;
+            --primary: #007bff;
+            --success: #28a745;
+            --warning: #f39c12;
+            --danger: #dc3545;
+            --light-bg: #f4f6f9;
+            --text-muted: #b8c7ce;
+        }
+        * { box-sizing: border-box; }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 0; display: flex; min-height: 100vh; min-width: 100vh;}
+        .card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; min-width: 500px; }
+        h2 { margin-top: 0; color: #222d32; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+        textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: monospace; }
+        button { padding: 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; width: 100%; margin-top: 15px; background: #17a2b8; }
+        button:hover { background: #138496; }
+
+           /* SIDEBAR LAYOUT */
+        .sidebar {
+            width: 260px;
+            background-color: var(--dark-bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-brand {
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            background-color: var(--dark-hover);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            padding: 15px 0;
+            gap: 5px;
+        }
+
+        .nav-link {
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: rgba(255,255,255,0.05);
+            border-left: 4px solid var(--primary);
+        }
+
+        /* CARD PANEL */
+        .card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            margin-bottom: 20px;
+        }
+        
+        .card h3 {
+            margin-top: 0;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 8px;
+            color: var(--dark-bg);
+            font-size: 16px;
+        }
+
+        /* COMPONENT FORM ELEMENTS */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; color: #444; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; font-size: 14px;
+        }
+        .form-group select { background-color: #fff; font-weight: bold; color: var(--primary); border: 1.5px solid var(--primary); }
+        
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 12px; background: #f9f9f9; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        .checkbox-label { display: flex; align-items: center; gap: 6px; font-weight: normal !important; font-size: 14px; cursor: pointer; }
+        .checkbox-label input { width: auto !important; cursor: pointer; }
+
+        .link-to {
+            color: white;
+            text-decoration: none;
+        }
+
+        #card {
+            width: 100%;
+            display: flex;
+            justify-content: space-evenly;
+            margin-top: 100px important;
+           
+        }
+        .gambar1 { 
+    width: 20%;
+    height:20%;
+
+    /*margin-left: 200px;*/
+    
+    /* Tambahan properti untuk animasi memutar */
+    animation: putar 1s linear infinite;
+
+}
+
+         .gambar2 { 
+    width: 20%;
+    height:20%;
+
+    /*margin-left: 200px;*/
+    
+    /* Tambahan properti untuk animasi memutar */
+    animation: putar 1s linear infinite;  
+}
+
+/* Definisi gerakan memutar */
+@keyframes putar {
+    0% {
+        transform: translate(0px, 0px) rotate(0deg);
+    }
+    12.5% {
+        transform: translate(35px, -25px) rotate(10deg);
+    }
+    25% {
+        transform: translate(70px, 0px) rotate(0deg);
+    }
+    37.5% {
+        transform: translate(35px, 25px) rotate(-10deg);
+    }
+    50% {
+        /* Titik tengah pembatas sayap kanan dan kiri */
+        transform: translate(0px, 0px) rotate(0deg);
+    }
+    62.5% {
+        transform: translate(-35px, -25px) rotate(10deg);
+    }
+    75% {
+        transform: translate(-70px, 0px) rotate(0deg);
+    }
+    87.5% {
+        transform: translate(-35px, 25px) rotate(-10deg);
+    }
+    100% {
+        /* Kembali ke titik awal */
+        transform: translate(0px, 0px) rotate(0deg);
+    }
+}
+ </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand">📊 KAI NOC Control Center</div>
+    <div class="sidebar-menu">
+        <div class="nav-link"><a href="file:///D:/Nauval/NOCMission.html" class="link-to">📝 Generator Laporan</a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/test.html" class="link-to">📝 Data Extractor Excel </a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/RFO.html" class="link-to">📝 Template RFO </a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/GangguanJaringan.html" class="link-to">📝 Generator Tiket Daerah</a></div>
+        <div class="nav-link"><a href="file:///D:/Nauval/LaporanDinasan.html" class="link-to">📝 Laporan Dinasan</a></div>
+        <div class="nav-link"> <a href="file:///D:/Nauval/AkhirDinasan.html" class="link-to">📝 Laporan Akhir Dinasan EXCEL</a></div>
+    </div>
+</div>
+
+
+
+<div class="card">
+    <h2>📊 Data Extractor Excel</h2>
+    
+    <label>Paste Log SolarWinds di sini:</label>
+    <textarea id="rawLogInput" rows="10" placeholder="Paste data trafik (contoh: >> Top Traffic : 227.6 Mbps)" oninput="extractTrafficData()"></textarea        >
+    
+    <label style="margin-top: 20px;">Hasil Angka (Spasi per 2 baris):</label>
+    <textarea id="excelOutput" rows="10" readonly style="background: #e9ecef;"></textarea>
+    
+    <button id="btn-iki" onclick="copyExcelData()">📋 Copy Semua Angka</button>
+    <div id="card" style="display: none;">
+        <img class="gambar1" src="ste.jpeg">
+         <img class="gambar2" src="o.jpeg">
+         <img class="gambar2" src="gz.jpeg">
+        <img class="gambar2" src="nau.jpeg">
+        <img class="gambar2" src="bert.jpeg">
+    </div>
+
+</div>
+
+<script>
+function extractTrafficData() {
+    const rawText = document.getElementById('rawLogInput').value;
+    const lines = rawText.split('\n');
+    let excelValues = [];
+
+    lines.forEach(line => {
+        const match = line.match(/Traffic : ([\d\.]+)/i);
+        if (match) {
+            excelValues.push(match[1]);
+        }
+    });
+
+    let result = [];
+    for (let i = 0; i < excelValues.length; i++) {
+        result.push(excelValues[i]);
+        if ((i + 1) % 2 === 0 && (i + 1) !== excelValues.length) {
+            result.push(""); 
+        }
+    }
+
+    document.getElementById('excelOutput').value = result.join('\n');
+}
+
+function copyExcelData() {
+    const output = document.getElementById('excelOutput');
+    output.select();
+    document.execCommand("copy");
+    alert("Data berhasil dicopy!");
+}
+
+
+
+
+
+ const btnIki = document.getElementById('btn-iki');
+  const iki = document.getElementById('card');
+let isHovered = false;
+
+// Ketika kursor masuk ke area komponen
+btnIki.addEventListener('mouseenter', () => {
+    isHovered = true;
+    
+    if (isHovered) {
+        console.log('Komponen sedang di-hover!');
+        iki.style.display = 'block';
+    }
+});
+
+btnIki.addEventListener('mouseleave', () => {
+    isHovered = false;
+    
+    if (!isHovered) {
+       iki.style.display = 'none';
+    }
+});
+
+
+
+
+</script>
+
+</body>
+</html>

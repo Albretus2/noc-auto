@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator EVENT DC</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .generator-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            border: 1px solid #e1e4e8;
+            position: relative;
+        }
+
+        h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #1a1a1a;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #eef2f5;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"],
+        input[type="datetime-local"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="datetime-local"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #3182ce;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 10px;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px dashed #cbd5e0;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            font-weight: normal;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .checkbox-label input {
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        .preview-box {
+            background: #2d3748;
+            color: #fff;
+            padding: 15px;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .btn-copy {
+            background-color: #3182ce;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-copy:hover {
+            background-color: #2b6cb0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="generator-grid">
+    <div class="card">
+        <h3>📝 Input EVENT</h3>
+        
+        <div class="form-group">
+            <label>Pelapor (DC)</label>
+            <div class="checkbox-group">
+                <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Fahri" onchange="generateReport()"> Fahri</label>
+                <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Rafiq" onchange="generateReport()"> Rafiq</label>
+                <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Nadhir" checked onchange="generateReport()"> Nadhir</label>
+                <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Jerry" onchange="generateReport()"> Jerry</label>
+                <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Rian" onchange="generateReport()"> Rian</label>
+                <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Khoirul" onchange="generateReport()"> Khoirul</label>
+                <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Dendi" onchange="generateReport()"> Dendi</label>
+                <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Sidik" checked onchange="generateReport()"> Sidik</label>
+                <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Ridhwan" onchange="generateReport()"> Ridhwan</label>
+                <label class="checkbox-label"><input type="checkbox" class="pelapor-cb" value="Husni" onchange="generateReport()"> Husni</label>
+            </div>
+        </div>
+
+        <div id="wrapper-event-fields" class="event-field">
+            <div class="form-group">
+                <label>Judul Event</label>
+                <input type="text" id="judul" value="" oninput="generateReport()">
+            </div>
+            
+            
+            <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                    <label>Waktu Mulai</label>
+                    <input type="datetime-local" id="waktuMulai" value="2026-06-10T21:06" onchange="generateReport()">
+                </div>
+                <div>
+                    <label>Waktu Selesai</label>
+                    <input type="datetime-local" id="waktuSelesai" value="2026-06-10T22:00" onchange="generateReport()">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Source / Objek Monitoring</label>
+                <input type="text" id="source" value="" oninput="generateReport()">
+            </div>
+            
+            <div class="form-group">
+                <label>Deskripsi Lonjakan Aktivitas</label>
+                <textarea id="deskripsi" rows="5" oninput="generateReport()" placeholder="Contoh: Terjadi bla bla"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Dampak Layanan</label>
+                <input type="text" id="dampak" value="Tidak ada dampak layanan" oninput="generateReport()">
+            </div>
+            
+            <div class="form-group">
+                <label>Tindak Lanjut</label>
+                <textarea id="tindakLanjut" rows="2" oninput="generateReport()" placeholder="Contoh: Koordinasi dengan tim terkait..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Hasil Akhir</label>
+                <input type="text" id="hasil" value="" oninput="generateReport()">
+            </div>
+            
+            <div class="form-group">
+                <label>Pencegahan</label>
+                <input type="text" id="pencegahan" value="Monitoring" oninput="generateReport()">
+            </div>
+             <div class="form-group">
+                <label>No. Tiket</label>
+                <input type="text" id="tiket" value="On progress" oninput="generateReport()">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>📋 Preview Hasil Laporan</h3>
+        <button class="btn-copy" onclick="copyToClipboard()">📋 Salin Laporan</button>
+        <div id="report-preview" class="preview-box"></div>
+    </div>
+</div>
+
+<script>
+    function generateReport() {
+        // Mengambil semua pelapor yang dicentang
+        const checkboxes = document.querySelectorAll('.pelapor-cb:checked');
+        let pelaporList = [];
+        checkboxes.forEach((cb) => {
+            pelaporList.push(cb.value);
+        });
+        const pelaporStr = pelaporList.join(', ') || '-';
+
+        // Mengambil nilai dari field form
+        const judul = document.getElementById('judul').value;
+        const tiket = document.getElementById('tiket').value;
+        const waktuMulai = document.getElementById('waktuMulai').value.replace('T', ' ');
+        const waktuSelesai = document.getElementById('waktuSelesai').value.replace('T', ' ');
+        const source = document.getElementById('source').value;
+        const telegramDeskripsi = document.getElementById('deskripsi').value.trim() || '-';
+        const dampak = document.getElementById('dampak').value;
+        const tindakLanjut = document.getElementById('tindakLanjut').value.trim() || '-';
+        const hasil = document.getElementById('hasil').value;
+        const pencegahan = document.getElementById('pencegahan').value;
+
+        // Menyusun teks laporan sesuai dengan format template yang diminta
+        const reportText = `[EVENT MONITORING] ${judul}\n\n` +
+                           `Pelapor : DC (${pelaporStr})\n\n` +
+                           `Waktu Mulai : ${waktuMulai}\n` +
+                           `Waktu Selesai : ${waktuSelesai}\n\n` +
+                           `Source :\n${source}\n\n` +
+                           `Deskripsi :\n\n${telegramDeskripsi}\n\n` +
+                           `Dampak :\n${dampak}\n\n` +
+                           `Objek Monitoring :\n${source}\n\n` +
+                           `Tindak Lanjut :\n${tindakLanjut}\n\n` +
+                           `Hasil :\n${hasil}\n\n` +
+                           `Pencegahan :\n${pencegahan}\n\n` +
+                           `No Tiket : ${tiket}`;
+
+        // Memasukkan hasil ke kotak preview
+        document.getElementById('report-preview').innerText = reportText;
+    }
+
+    // Fungsi untuk menyalin laporan ke clipboard
+    function copyToClipboard() {
+        const reportText = document.getElementById('report-preview').innerText;
+        navigator.clipboard.writeText(reportText).then(() => {
+            const btn = document.querySelector('.btn-copy');
+            btn.innerText = '✅ Berhasil Disalin!';
+            setTimeout(() => {
+                btn.innerText = '📋 Salin Laporan';
+            }, 2000);
+        }).catch(err => {
+            alert('Gagal menyalin teks: ', err);
+        });
+    }
+
+    // Jalankan fungsi pertama kali saat halaman dimuat
+    window.onload = function() {
+        generateReport();
+    };
+</script>
+
+</body>
+</html>
